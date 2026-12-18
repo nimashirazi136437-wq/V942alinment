@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123047">
-<title>هم‌محوری V94.2 – چهار زاویه</title>
+<title>V94.2 Alignment – Four Angle</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182b3a;font-family:Tahoma,Arial,sans-serif;padding:14px;line-height:1.8}
@@ -13,7 +13,7 @@ main{max-width:1000px;margin:auto}.hero{background:#123047;color:white;padding:1
 .note{font-size:12px;color:#586b79;background:#f5f8fa;border-radius:9px;padding:9px;margin:8px 0}
 table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}th,td{border:1px solid #dce4ea;padding:7px;text-align:center}th{background:#edf3f6}
 input{width:82px;max-width:100%;padding:9px 5px;border:1px solid #bfccd5;border-radius:8px;text-align:center;direction:ltr;font-size:15px}
-input.meta{width:180px;text-align:right;direction:rtl}
+input.meta{width:180px;text-align:left}
 button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:bold;background:#12617b;color:#fff;cursor:pointer;margin:4px}
 button.secondary{background:#e8eef3;color:#263d4d}.actions{display:flex;flex-wrap:wrap;gap:8px}
 .status{padding:10px;border-radius:9px;font-weight:bold;margin:8px 0}.ok{background:#e7f5eb;color:#17633b}.bad{background:#fcebea;color:#963c35}.pending{background:#fff3dc;color:#82520c}
@@ -28,57 +28,57 @@ button.secondary{background:#e8eef3;color:#263d4d}.actions{display:flex;flex-wra
  .entry-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid #dce4ea;border-radius:10px;overflow:hidden;background:#fff}
  .entry-table th{grid-column:1/-1;background:#dfeaf0;font-size:15px;padding:8px}
  .entry-table td{min-width:0;padding:8px 6px;display:flex;align-items:center;justify-content:center}
- .entry-table td:before{content:attr(data-label);font-size:11px;color:#526879;margin-left:5px;white-space:nowrap}
+ .entry-table td:before{content:attr(data-label);font-size:11px;color:#526879;margin-right:5px;white-space:nowrap}
  .entry-table input{width:100%;min-width:0;font-size:15px;padding:9px 3px}
  .entry-table td input{max-width:112px}
 }
 </style></head>
 <body><main>
 <header class="hero">
-  <h1>محاسبه هم‌محوری شفت V94.2</h1>
-  <p>روش چهارزاویه‌ای ۰°، ۹۰°، ۱۸۰° و ۲۷۰° | توربین ثابت، اصلاح فقط برای ژنراتور | تمام مقادیر بر حسب میلی‌متر</p>
-  <div class="designer">طراح: امین شیروانی</div>
+  <h1>V94.2 Shaft Alignment – Four Angle</h1>
+  <p>Four-angle method 0°, 90°, 180°, 270° | Turbine fixed, correction only for generator | All values in mm</p>
+  <div class="designer">Designer: Amin Shirvani</div>
 </header>
 
 <section class="card">
   <div class="meta-row">
-    <label>نام نیروگاه: <input class="meta" id="plantName" placeholder="مثلاً نیروگاه شهید رجایی"></label>
-    <label>شماره واحد: <input class="meta" id="unitNo" placeholder="مثلاً واحد ۱"></label>
+    <label>Power Plant: <input class="meta" id="plantName" placeholder="e.g. Shahid Rajaei"></label>
+    <label>Unit No: <input class="meta" id="unitNo" placeholder="e.g. Unit 1"></label>
   </div>
 </section>
 
-<section class="card"><h2>۱) قرائت‌های کوپلینگ ژنراتور</h2>
-<table class="entry-table"><thead><tr><th>زاویه</th><th>بالا (Go)</th><th>پایین (Gu)</th><th>چپ (Gl)</th><th>راست (Gr)</th></tr></thead><tbody id="grows">
-<tr><th scope="row">0°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_0"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_0"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_0"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_0"></td></tr>
-<tr><th scope="row">90°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_1"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_1"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_1"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_1"></td></tr>
-<tr><th scope="row">180°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_2"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_2"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_2"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_2"></td></tr>
-<tr><th scope="row">270°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_3"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_3"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_3"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_3"></td></tr>
+<section class="card"><h2>1) Generator Coupling Readings</h2>
+<table class="entry-table"><thead><tr><th>Angle</th><th>Top (Go)</th><th>Bottom (Gu)</th><th>Left (Gl)</th><th>Right (Gr)</th></tr></thead><tbody id="grows">
+<tr><th scope="row">0°</th><td data-label="Top (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_0"></td><td data-label="Bottom (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_0"></td><td data-label="Left (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_0"></td><td data-label="Right (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_0"></td></tr>
+<tr><th scope="row">90°</th><td data-label="Top (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_1"></td><td data-label="Bottom (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_1"></td><td data-label="Left (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_1"></td><td data-label="Right (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_1"></td></tr>
+<tr><th scope="row">180°</th><td data-label="Top (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_2"></td><td data-label="Bottom (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_2"></td><td data-label="Left (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_2"></td><td data-label="Right (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_2"></td></tr>
+<tr><th scope="row">270°</th><td data-label="Top (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_3"></td><td data-label="Bottom (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_3"></td><td data-label="Left (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_3"></td><td data-label="Right (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_3"></td></tr>
 </tbody></table>
-<div class="note">برای هر زاویه چهار مقدار ژنراتور را وارد کن. ورودی‌ها میانگین نیستند؛ برنامه میانگین چهار زاویه را خودش محاسبه می‌کند.</div></section>
+<div class="note">Enter all four readings for each angle. Inputs are raw readings; the app calculates the average of four angles automatically.</div></section>
 
-<section class="card"><h2>۲) قرائت‌های کوپلینگ توربین</h2>
-<table class="entry-table"><thead><tr><th>زاویه</th><th>بالا (To)</th><th>پایین (Tu) محاسباتی</th><th>چپ (Tl)</th><th>راست (Tr)</th></tr></thead><tbody id="trows">
-<tr><th scope="row">0°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_0"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_0" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_0"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_0"></td></tr>
-<tr><th scope="row">90°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_1"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_1" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_1"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_1"></td></tr>
-<tr><th scope="row">180°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_2"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_2" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_2"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_2"></td></tr>
-<tr><th scope="row">270°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_3"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_3" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_3"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_3"></td></tr>
+<section class="card"><h2>2) Turbine Coupling Readings</h2>
+<table class="entry-table"><thead><tr><th>Angle</th><th>Top (To)</th><th>Bottom (Tu) calculated</th><th>Left (Tl)</th><th>Right (Tr)</th></tr></thead><tbody id="trows">
+<tr><th scope="row">0°</th><td data-label="Top (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_0"></td><td data-label="Bottom (Tu)" id="t_Tu_0" class="ltr">—</td><td data-label="Left (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_0"></td><td data-label="Right (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_0"></td></tr>
+<tr><th scope="row">90°</th><td data-label="Top (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_1"></td><td data-label="Bottom (Tu)" id="t_Tu_1" class="ltr">—</td><td data-label="Left (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_1"></td><td data-label="Right (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_1"></td></tr>
+<tr><th scope="row">180°</th><td data-label="Top (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_2"></td><td data-label="Bottom (Tu)" id="t_Tu_2" class="ltr">—</td><td data-label="Left (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_2"></td><td data-label="Right (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_2"></td></tr>
+<tr><th scope="row">270°</th><td data-label="Top (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_3"></td><td data-label="Bottom (Tu)" id="t_Tu_3" class="ltr">—</td><td data-label="Left (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_3"></td><td data-label="Right (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_3"></td></tr>
 </tbody></table>
-<div class="note">پایین توربین قابل اندازه‌گیری نیست. طبق توضیح شما، در هر زاویه به‌صورت خودکار محاسبه می‌شود: <span class="ltr">Tu = Tl + Tr − To</span>.</div></section>
+<div class="note">Turbine bottom is not measurable. It is calculated automatically per angle: <span class="ltr">Tu = Tl + Tr − To</span>.</div></section>
 
 <div class="actions">
-  <button onclick="calculate()">محاسبه نتایج</button>
-  <button class="secondary" onclick="clearAll()">پاک کردن همه</button>
-  <button class="secondary" onclick="savePDF(true)">ذخیره PDF</button>
+  <button onclick="calculate()">Calculate</button>
+  <button class="secondary" onclick="clearAll()">Clear All</button>
+  <button class="secondary" onclick="savePDF(true)">Save PDF</button>
 </div>
 
 <div id="results" style="display:none">
-  <section class="card"><h2>۳) میانگین چهار جهت</h2><div id="averages"></div></section>
-  <section class="card"><h2>۴) کنترل محدوده مجاز S1 تا S4</h2><div id="ranges"></div><div class="note">انحراف: اگر مقدار مثبت باشد، از حد بالا کم می‌شود؛ اگر منفی باشد، از حد پایین کم می‌شود. وضعیت با بازه اسمی ± ۰٫۰۵ تعیین می‌شود.</div></section>
-  <section class="card"><h2>۵) جابه‌جایی ژنراتور با ثابت نگه‌داشتن توربین</h2><div id="moves"></div><div class="note">فرمول جابه‌جایی عمودی از الگوی محاسباتی شیت آلمانی و ابعاد هندسی شیت فارسی فایل مبنا استفاده می‌کند.</div></section>
+  <section class="card"><h2>3) Four-direction averages</h2><div id="averages"></div></section>
+  <section class="card"><h2>4) Permissible range S1 to S4</h2><div id="ranges"></div><div class="note">Deviation: if value is positive, subtract from upper limit; if negative, subtract from lower limit. Status is based on nominal ± 0.05.</div></section>
+  <section class="card"><h2>5) Generator move with turbine fixed</h2><div id="moves"></div><div class="note">Vertical move formula uses German sheet calculation pattern and Persian sheet geometry; ES/TS order follows current form. Confirm directions with OEM before field application.</div></section>
 </div>
 
-<section class="card"><h2>ابعاد ثابت مورد استفاده (mm)</h2><div class="small">C=4705 ، D=740 ، E=680 ، F=8000 ، G=750</div><div class="small">تلورانس ۰٫۰۲ به‌عنوان تلورانس هم‌محوری استفاده نشده است.</div></section>
-<footer class="small">این ابزار محاسباتی است. تأیید نهایی مقدار و جهت جابه‌جایی برای اجرا باید با دستورالعمل معتبر پروژه و مسئول هم‌محوری انجام شود.</footer>
+<section class="card"><h2>Fixed dimensions used (mm)</h2><div class="small">C=4705 , D=740 , E=680 , F=8000 , G=750</div><div class="small">Tolerance 0.02 is not used as alignment tolerance.</div></section>
+<footer class="small">This is a calculation tool. Final confirmation of move amount and direction must be done with project instruction and alignment responsible.</footer>
 </main>
 
 <script>
@@ -93,9 +93,9 @@ let gm,tm,S1,S2,S3,S4,E10,E11,E16,E17,vES,vTS,hES,hTS;
 function calculate(){
  g={Go:[],Gu:[],Gl:[],Gr:[]};t={To:[],Tu:[],Tl:[],Tr:[]};
  for(let i=0;i<4;i++){
-  for(const k of Object.keys(g)){let x=val(`g_${k}_${i}`);if(x===null||!Number.isFinite(x)){alert(`لطفاً همه قرائت‌های ژنراتور را کامل کن. زاویه ${angles[i]} درجه، ${k}`);return}g[k].push(x)}
+  for(const k of Object.keys(g)){let x=val(`g_${k}_${i}`);if(x===null||!Number.isFinite(x)){alert(`Please fill all generator readings. Angle ${angles[i]}°, ${k}`);return}g[k].push(x)}
   let To=val(`t_To_${i}`),Tl=val(`t_Tl_${i}`),Tr=val(`t_Tr_${i}`);
-  if([To,Tl,Tr].some(x=>x===null||!Number.isFinite(x))){alert(`لطفاً بالا، چپ و راست توربین را در زاویه ${angles[i]} درجه وارد کن.`);return}
+  if([To,Tl,Tr].some(x=>x===null||!Number.isFinite(x))){alert(`Please fill Top, Left and Right of turbine at angle ${angles[i]}°.`);return}
   t.To.push(To);t.Tl.push(Tl);t.Tr.push(Tr);t.Tu.push(Tl+Tr-To);
   document.getElementById(`t_Tu_${i}`).textContent=fmt(Tl+Tr-To);
  }
@@ -104,19 +104,19 @@ function calculate(){
  S1=gm.Gu-gm.Go; S2=gm.Gl-gm.Gr; S3=tm.To-tm.Tu; S4=tm.Tl-tm.Tr;
  const TOL=0.05;
  const specs=[
-  ['S1','ژنراتور: Gum − Gom',S1,0.043],
-  ['S2','ژنراتور: Glm − Grm',S2,0],
-  ['S3','توربین: Tom − Tum',S3,0.083],
-  ['S4','توربین: Tlm − Trm',S4,0]
+  ['S1','Generator: Gum − Gom',S1,0.043],
+  ['S2','Generator: Glm − Grm',S2,0],
+  ['S3','Turbine: Tom − Tum',S3,0.083],
+  ['S4','Turbine: Tlm − Trm',S4,0]
  ];
- document.getElementById('averages').innerHTML=table(['مجموعه','بالا','پایین','چپ','راست'],[['ژنراتور',...['Go','Gu','Gl','Gr'].map(k=>fmt(gm[k]))],['توربین',...['To','Tu','Tl','Tr'].map(k=>fmt(tm[k]))]]);
+ document.getElementById('averages').innerHTML=table(['Set','Top','Bottom','Left','Right'],[['Generator',...['Go','Gu','Gl','Gr'].map(k=>fmt(gm[k]))],['Turbine',...['To','Tu','Tl','Tr'].map(k=>fmt(tm[k]))]]);
  document.getElementById('ranges').innerHTML=table(
-  ['پارامتر','مقدار','اسمی','حد پایین','حد بالا','انحراف','نتیجه'],
+  ['Parameter','Value','Nominal','Lower Limit','Upper Limit','Deviation','Result'],
   specs.map(([k,label,v,nom])=>{
    const lo=nom-TOL, hi=nom+TOL;
    const deviation=v>=0?hi-v:lo-v;
    const ok=v>=lo-1e-9&&v<=hi+1e-9;
-   return [`${k} – ${label}`,fmt(v),fmt(nom),fmt(lo),fmt(hi),fmt(deviation),ok?'<span class="status ok">مجاز</span>':'<span class="status bad">خارج از محدوده</span>'];
+   return [`${k} – ${label}`,fmt(v),fmt(nom),fmt(lo),fmt(hi),fmt(deviation),ok?'<span class="status ok">OK</span>':'<span class="status bad">Out of range</span>'];
   })
  );
  E10=gm.Go-gm.Gu+.043; E11=gm.Gl-gm.Gr; E16=tm.Tl-tm.Tr; E17=tm.To-tm.Tu+.083;
@@ -127,11 +127,11 @@ function calculate(){
  hES=E16*C/E+slopeH*G; hTS=E16*C/E+slopeH*(F+G);
  document.getElementById('moves').innerHTML=`
  <div class="metricgrid">
- <div class="metric"><span>عمودی – سمت ES</span><b>${fmt(vES)} mm</b><span>${vES>=0?'بالا بردن':'پایین آوردن'}</span></div>
- <div class="metric"><span>عمودی – سمت TS</span><b>${fmt(vTS)} mm</b><span>${vTS>=0?'بالا بردن':'پایین آوردن'}</span></div>
- <div class="metric"><span>افقی – سمت ES</span><b>${fmt(hES)} mm</b><span>${hES>=0?'به چپ':'به راست'}</span></div>
- <div class="metric"><span>افقی – سمت TS</span><b>${fmt(hTS)} mm</b><span>${hTS>=0?'به چپ':'به راست'}</span></div></div>
- <div class="note">مقادیر میانی: E10=${fmt(E10)} ، E11=${fmt(E11)} ، E16=${fmt(E16)} ، E17=${fmt(E17)} mm.</div>`;
+ <div class="metric"><span>Vertical – ES side</span><b>${fmt(vES)} mm</b><span>${vES>=0?'Raise':'Lower'}</span></div>
+ <div class="metric"><span>Vertical – TS side</span><b>${fmt(vTS)} mm</b><span>${vTS>=0?'Raise':'Lower'}</span></div>
+ <div class="metric"><span>Horizontal – ES side</span><b>${fmt(hES)} mm</b><span>${hES>=0?'Move Left':'Move Right'}</span></div>
+ <div class="metric"><span>Horizontal – TS side</span><b>${fmt(hTS)} mm</b><span>${hTS>=0?'Move Left':'Move Right'}</span></div></div>
+ <div class="note">Intermediate values: E10=${fmt(E10)} , E11=${fmt(E11)} , E16=${fmt(E16)} , E17=${fmt(E17)} mm.</div>`;
  document.getElementById('results').style.display='block';
  document.getElementById('results').scrollIntoView({behavior:'smooth'});
  setTimeout(()=>savePDF(false), 2000);
@@ -143,74 +143,57 @@ function clearAll(){
  document.getElementById('results').style.display='none';
 }
 
-async function loadFontForJsPDF(doc){
- const fontUrl='https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf';
- const resp=await fetch(fontUrl);
- if(!resp.ok) throw new Error('font fetch failed: '+resp.status);
- const buf=await resp.arrayBuffer();
- const bytes=new Uint8Array(buf);
- let binary='';
- for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
- const b64=btoa(binary);
- doc.addFileToVFS('Vazirmatn-Regular.ttf', b64);
- doc.addFont('Vazirmatn-Regular.ttf', 'Vazirmatn', 'normal');
-}
-
 async function savePDF(askLocation){
- if(typeof window.jspdf==='undefined'){alert('jsPDF لود نشد.');return;}
+ if(typeof window.jspdf==='undefined'){alert('jsPDF not loaded.');return;}
  const { jsPDF }=window.jspdf;
- const plant=document.getElementById('plantName').value.trim()||'نامشخص';
- const unit=document.getElementById('unitNo').value.trim()||'نامشخص';
+ const plant=document.getElementById('plantName').value.trim()||'Unknown';
+ const unit=document.getElementById('unitNo').value.trim()||'Unknown';
  const now=new Date();
- const dateStr=now.toLocaleDateString('fa-IR');
- const timeStr=now.toLocaleTimeString('fa-IR');
- if(document.getElementById('results').style.display==='none'){alert('ابتدا محاسبه را انجام دهید.');return;}
+ const dateStr=now.toLocaleDateString('en-GB');
+ const timeStr=now.toLocaleTimeString('en-GB');
+ if(document.getElementById('results').style.display==='none'){alert('Please calculate first.');return;}
 
  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
- try{await loadFontForJsPDF(doc);}catch(e){alert('خطا در لود فونت: '+e.message);return;}
- doc.setFont('Vazirmatn','normal');
- doc.setRTL(true);
+ doc.setFont('helvetica','normal');
 
  let y=15;
  doc.setFontSize(14);
- doc.text('گزارش هم‌محوری شفت V94.2', 200, y, {align:'right'});
+ doc.text('V94.2 Shaft Alignment Report', 15, y);
  y+=8;
  doc.setFontSize(10);
- doc.text(`طراح: امین شیروانی`, 200, y, {align:'right'}); y+=6;
- doc.text(`نیروگاه: ${plant} | واحد: ${unit}`, 200, y, {align:'right'}); y+=6;
- doc.text(`تاریخ: ${dateStr} | ساعت: ${timeStr}`, 200, y, {align:'right'}); y+=10;
+ doc.text('Designer: Amin Shirvani', 15, y); y+=6;
+ doc.text(`Power Plant: ${plant} | Unit: ${unit}`, 15, y); y+=6;
+ doc.text(`Date: ${dateStr} | Time: ${timeStr}`, 15, y); y+=10;
 
  doc.setFontSize(11);
- doc.text('میانگین چهار جهت:', 200, y, {align:'right'}); y+=7;
+ doc.text('Four-direction averages:', 15, y); y+=7;
  doc.setFontSize(9);
- doc.text(`ژنراتور: Go=${fmt(gm.Go)}  Gu=${fmt(gm.Gu)}  Gl=${fmt(gm.Gl)}  Gr=${fmt(gm.Gr)}`, 200, y, {align:'right'}); y+=5;
- doc.text(`توربین: To=${fmt(tm.To)}  Tu=${fmt(tm.Tu)}  Tl=${fmt(tm.Tl)}  Tr=${fmt(tm.Tr)}`, 200, y, {align:'right'}); y+=10;
+ doc.text(`Generator: Go=${fmt(gm.Go)}  Gu=${fmt(gm.Gu)}  Gl=${fmt(gm.Gl)}  Gr=${fmt(gm.Gr)}`, 15, y); y+=5;
+ doc.text(`Turbine: To=${fmt(tm.To)}  Tu=${fmt(tm.Tu)}  Tl=${fmt(tm.Tl)}  Tr=${fmt(tm.Tr)}`, 15, y); y+=10;
 
  doc.setFontSize(11);
- doc.text('کنترل محدوده مجاز S1 تا S4:', 200, y, {align:'right'}); y+=7;
+ doc.text('Permissible range S1 to S4:', 15, y); y+=7;
  doc.setFontSize(9);
  const TOL=0.05;
- const specs=[
-  ['S1',S1,0.043],['S2',S2,0],['S3',S3,0.083],['S4',S4,0]
- ];
+ const specs=[['S1',S1,0.043],['S2',S2,0],['S3',S3,0.083],['S4',S4,0]];
  specs.forEach(([k,v,nom])=>{
   const lo=nom-TOL, hi=nom+TOL;
   const dev=v>=0?hi-v:lo-v;
   const ok=v>=lo-1e-9&&v<=hi+1e-9;
-  doc.text(`${k}: مقدار=${fmt(v)}  اسمی=${fmt(nom)}  حد پایین=${fmt(lo)}  حد بالا=${fmt(hi)}  انحراف=${fmt(dev)}  نتیجه=${ok?'مجاز':'خارج از محدوده'}`, 200, y, {align:'right'});
+  doc.text(`${k}: value=${fmt(v)}  nominal=${fmt(nom)}  lower=${fmt(lo)}  upper=${fmt(hi)}  deviation=${fmt(dev)}  result=${ok?'OK':'Out of range'}`, 15, y);
   y+=5;
  });
  y+=5;
  doc.setFontSize(11);
- doc.text('جابه‌جایی ژنراتور:', 200, y, {align:'right'}); y+=7;
+ doc.text('Generator move:', 15, y); y+=7;
  doc.setFontSize(9);
- doc.text(`عمودی ES: ${fmt(vES)} mm (${vES>=0?'بالا بردن':'پایین آوردن'})`, 200, y, {align:'right'}); y+=5;
- doc.text(`عمودی TS: ${fmt(vTS)} mm (${vTS>=0?'بالا بردن':'پایین آوردن'})`, 200, y, {align:'right'}); y+=5;
- doc.text(`افقی ES: ${fmt(hES)} mm (${hES>=0?'به چپ':'به راست'})`, 200, y, {align:'right'}); y+=5;
- doc.text(`افقی TS: ${fmt(hTS)} mm (${hTS>=0?'به چپ':'به راست'})`, 200, y, {align:'right'}); y+=8;
+ doc.text(`Vertical ES: ${fmt(vES)} mm (${vES>=0?'Raise':'Lower'})`, 15, y); y+=5;
+ doc.text(`Vertical TS: ${fmt(vTS)} mm (${vTS>=0?'Raise':'Lower'})`, 15, y); y+=5;
+ doc.text(`Horizontal ES: ${fmt(hES)} mm (${hES>=0?'Move Left':'Move Right'})`, 15, y); y+=5;
+ doc.text(`Horizontal TS: ${fmt(hTS)} mm (${hTS>=0?'Move Left':'Move Right'})`, 15, y); y+=8;
 
  doc.setFontSize(8);
- doc.text(`مقادیر میانی: E10=${fmt(E10)}  E11=${fmt(E11)}  E16=${fmt(E16)}  E17=${fmt(E17)} mm`, 200, y, {align:'right'});
+ doc.text(`Intermediate: E10=${fmt(E10)}  E11=${fmt(E11)}  E16=${fmt(E16)}  E17=${fmt(E17)} mm`, 15, y);
 
  const filename=`V94.2_${plant}_${unit}_${dateStr}.pdf`;
  if(askLocation && window.showSaveFilePicker){
@@ -219,7 +202,7 @@ async function savePDF(askLocation){
    const blob=doc.output('blob');
    const w=await handle.createWritable();
    await w.write(blob); await w.close();
-  }catch(err){if(err.name!=='AbortError')alert('خطا: '+err.message);}
+  }catch(err){if(err.name!=='AbortError')alert('Error: '+err.message);}
  }else{
   doc.save(filename);
  }

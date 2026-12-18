@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#123047">
 <title>V94.2 Alignment – Four Angle</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182b3a;font-family:Tahoma,Arial,sans-serif;padding:14px;line-height:1.8}
 main{max-width:1000px;margin:auto}.hero{background:#123047;color:white;padding:18px;border-radius:16px;margin-bottom:14px}.hero h1{font-size:21px;margin:0 0 6px}.hero p{margin:0;color:#d9e7ef;font-size:13px}
@@ -158,39 +159,62 @@ async function savePDF(askLocation){
 
  let y=15;
  doc.setFontSize(14);
- doc.text('V94.2 Shaft Alignment Report', 15, y);
- y+=8;
+ doc.text('V94.2 Shaft Alignment Report', 15, y); y+=8;
  doc.setFontSize(10);
  doc.text('Designer: Amin Shirvani', 15, y); y+=6;
  doc.text(`Power Plant: ${plant} | Unit: ${unit}`, 15, y); y+=6;
  doc.text(`Date: ${dateStr} | Time: ${timeStr}`, 15, y); y+=10;
 
  doc.setFontSize(11);
- doc.text('Four-direction averages:', 15, y); y+=7;
- doc.setFontSize(9);
- doc.text(`Generator: Go=${fmt(gm.Go)}  Gu=${fmt(gm.Gu)}  Gl=${fmt(gm.Gl)}  Gr=${fmt(gm.Gr)}`, 15, y); y+=5;
- doc.text(`Turbine: To=${fmt(tm.To)}  Tu=${fmt(tm.Tu)}  Tl=${fmt(tm.Tl)}  Tr=${fmt(tm.Tr)}`, 15, y); y+=10;
+ doc.text('Four-direction averages:', 15, y); y+=4;
+ doc.autoTable({
+  startY: y,
+  head: [['Set','Top','Bottom','Left','Right']],
+  body: [
+   ['Generator', fmt(gm.Go), fmt(gm.Gu), fmt(gm.Gl), fmt(gm.Gr)],
+   ['Turbine', fmt(tm.To), fmt(tm.Tu), fmt(tm.Tl), fmt(tm.Tr)]
+  ],
+  theme: 'grid',
+  styles: { fontSize: 9, cellPadding: 2 },
+  headStyles: { fillColor: [18, 97, 123] }
+ });
+ y = doc.lastAutoTable.finalY + 10;
 
  doc.setFontSize(11);
- doc.text('Permissible range S1 to S4:', 15, y); y+=7;
- doc.setFontSize(9);
+ doc.text('Permissible range S1 to S4:', 15, y); y+=4;
  const TOL=0.05;
  const specs=[['S1',S1,0.043],['S2',S2,0],['S3',S3,0.083],['S4',S4,0]];
- specs.forEach(([k,v,nom])=>{
-  const lo=nom-TOL, hi=nom+TOL;
-  const dev=v>=0?hi-v:lo-v;
-  const ok=v>=lo-1e-9&&v<=hi+1e-9;
-  doc.text(`${k}: value=${fmt(v)}  nominal=${fmt(nom)}  lower=${fmt(lo)}  upper=${fmt(hi)}  deviation=${fmt(dev)}  result=${ok?'OK':'Out of range'}`, 15, y);
-  y+=5;
+ doc.autoTable({
+  startY: y,
+  head: [['Param','Value','Nominal','Lower','Upper','Deviation','Result']],
+  body: specs.map(([k,v,nom])=>{
+   const lo=nom-TOL, hi=nom+TOL;
+   const dev=v>=0?hi-v:lo-v;
+   const ok=v>=lo-1e-9&&v<=hi+1e-9;
+   return [k, fmt(v), fmt(nom), fmt(lo), fmt(hi), fmt(dev), ok?'OK':'Out of range'];
+  }),
+  theme: 'grid',
+  styles: { fontSize: 9, cellPadding: 2 },
+  headStyles: { fillColor: [18, 97, 123] }
  });
- y+=5;
+ y = doc.lastAutoTable.finalY + 10;
+
  doc.setFontSize(11);
- doc.text('Generator move:', 15, y); y+=7;
- doc.setFontSize(9);
- doc.text(`Vertical ES: ${fmt(vES)} mm (${vES>=0?'Raise':'Lower'})`, 15, y); y+=5;
- doc.text(`Vertical TS: ${fmt(vTS)} mm (${vTS>=0?'Raise':'Lower'})`, 15, y); y+=5;
- doc.text(`Horizontal ES: ${fmt(hES)} mm (${hES>=0?'Move Left':'Move Right'})`, 15, y); y+=5;
- doc.text(`Horizontal TS: ${fmt(hTS)} mm (${hTS>=0?'Move Left':'Move Right'})`, 15, y); y+=8;
+ doc.text('Generator move:', 15, y); y+=4;
+ doc.autoTable({
+  startY: y,
+  head: [['Direction','Value (mm)','Action']],
+  body: [
+   ['Vertical ES', fmt(vES), vES>=0?'Raise':'Lower'],
+   ['Vertical TS', fmt(vTS), vTS>=0?'Raise':'Lower'],
+   ['Horizontal ES', fmt(hES), hES>=0?'Move Left':'Move Right'],
+   ['Horizontal TS', fmt(hTS), hTS>=0?'Move Left':'Move Right']
+  ],
+  theme: 'grid',
+  styles: { fontSize: 9, cellPadding: 2 },
+  headStyles: { fillColor: [18, 97, 123] }
+ });
+ y = doc.lastAutoTable.finalY + 8;
 
  doc.setFontSize(8);
  doc.text(`Intermediate: E10=${fmt(E10)}  E11=${fmt(E11)}  E16=${fmt(E16)}  E17=${fmt(E17)} mm`, 15, y);

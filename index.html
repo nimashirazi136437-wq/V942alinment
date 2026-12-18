@@ -4,10 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123047">
 <title>هم‌محوری V94.2 – چهار زاویه</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182b3a;font-family:Tahoma,Arial,sans-serif;padding:14px;line-height:1.8}
 main{max-width:1000px;margin:auto}.hero{background:#123047;color:white;padding:18px;border-radius:16px;margin-bottom:14px}.hero h1{font-size:21px;margin:0 0 6px}.hero p{margin:0;color:#d9e7ef;font-size:13px}
+.designer{font-size:18px;font-weight:bold;color:#ffffff;margin-top:6px}
 .card{background:#fff;border:1px solid #dce5eb;border-radius:14px;padding:14px;margin:12px 0;overflow-x:auto}.card h2{font-size:16px;margin:0 0 10px}
 .note{font-size:12px;color:#586b79;background:#f5f8fa;border-radius:9px;padding:9px;margin:8px 0}
 table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}th,td{border:1px solid #dce4ea;padding:7px;text-align:center}th{background:#edf3f6}
@@ -33,7 +34,11 @@ button.secondary{background:#e8eef3;color:#263d4d}.actions{display:flex;flex-wra
 }
 </style></head>
 <body><main>
-<header class="hero"><h1>محاسبه هم‌محوری شفت V94.2</h1><p>روش چهارزاویه‌ای ۰°، ۹۰°، ۱۸۰° و ۲۷۰° | توربین ثابت، اصلاح فقط برای ژنراتور | تمام مقادیر بر حسب میلی‌متر</p></header>
+<header class="hero">
+  <h1>محاسبه هم‌محوری شفت V94.2</h1>
+  <p>روش چهارزاویه‌ای ۰°، ۹۰°، ۱۸۰° و ۲۷۰° | توربین ثابت، اصلاح فقط برای ژنراتور | تمام مقادیر بر حسب میلی‌متر</p>
+  <div class="designer">طراح: امین شیروانی</div>
+</header>
 
 <section class="card">
   <div class="meta-row">
@@ -82,8 +87,11 @@ const val=id=>{const x=document.getElementById(id).value.trim();return x===''?nu
 const fmt=x=>Number(x).toFixed(3);
 function table(headers, rows){return `<table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 
+let g={Go:[],Gu:[],Gl:[],Gr:[]},t={To:[],Tu:[],Tl:[],Tr:[]};
+let gm,tm,S1,S2,S3,S4,E10,E11,E16,E17,vES,vTS,hES,hTS;
+
 function calculate(){
- let g={Go:[],Gu:[],Gl:[],Gr:[]},t={To:[],Tu:[],Tl:[],Tr:[]};
+ g={Go:[],Gu:[],Gl:[],Gr:[]};t={To:[],Tu:[],Tl:[],Tr:[]};
  for(let i=0;i<4;i++){
   for(const k of Object.keys(g)){let x=val(`g_${k}_${i}`);if(x===null||!Number.isFinite(x)){alert(`لطفاً همه قرائت‌های ژنراتور را کامل کن. زاویه ${angles[i]} درجه، ${k}`);return}g[k].push(x)}
   let To=val(`t_To_${i}`),Tl=val(`t_Tl_${i}`),Tr=val(`t_Tr_${i}`);
@@ -92,8 +100,8 @@ function calculate(){
   document.getElementById(`t_Tu_${i}`).textContent=fmt(Tl+Tr-To);
  }
  const avg=o=>Object.fromEntries(Object.entries(o).map(([k,a])=>[k,a.reduce((s,x)=>s+x,0)/a.length]));
- const gm=avg(g),tm=avg(t);
- const S1=gm.Gu-gm.Go, S2=gm.Gl-gm.Gr, S3=tm.To-tm.Tu, S4=tm.Tl-tm.Tr;
+ gm=avg(g);tm=avg(t);
+ S1=gm.Gu-gm.Go; S2=gm.Gl-gm.Gr; S3=tm.To-tm.Tu; S4=tm.Tl-tm.Tr;
  const TOL=0.05;
  const specs=[
   ['S1','ژنراتور: Gum − Gom',S1,0.043],
@@ -111,12 +119,12 @@ function calculate(){
    return [`${k} – ${label}`,fmt(v),fmt(nom),fmt(lo),fmt(hi),fmt(deviation),ok?'<span class="status ok">مجاز</span>':'<span class="status bad">خارج از محدوده</span>'];
   })
  );
- const E10=gm.Go-gm.Gu+.043, E11=gm.Gl-gm.Gr, E16=tm.Tl-tm.Tr, E17=tm.To-tm.Tu+.083;
+ E10=gm.Go-gm.Gu+.043; E11=gm.Gl-gm.Gr; E16=tm.Tl-tm.Tr; E17=tm.To-tm.Tu+.083;
  const C=4705,D=740,E=680,F=8000,G=750;
  const slopeV=E17/E+E10/D;
- const vES=E17*C/E+slopeV*(F+G), vTS=E17*C/E+slopeV*G;
+ vES=E17*C/E+slopeV*(F+G); vTS=E17*C/E+slopeV*G;
  const slopeH=E16/E+E11/D;
- const hES=E16*C/E+slopeH*G, hTS=E16*C/E+slopeH*(F+G);
+ hES=E16*C/E+slopeH*G; hTS=E16*C/E+slopeH*(F+G);
  document.getElementById('moves').innerHTML=`
  <div class="metricgrid">
  <div class="metric"><span>عمودی – سمت ES</span><b>${fmt(vES)} mm</b><span>${vES>=0?'بالا بردن':'پایین آوردن'}</span></div>
@@ -126,7 +134,7 @@ function calculate(){
  <div class="note">مقادیر میانی: E10=${fmt(E10)} ، E11=${fmt(E11)} ، E16=${fmt(E16)} ، E17=${fmt(E17)} mm.</div>`;
  document.getElementById('results').style.display='block';
  document.getElementById('results').scrollIntoView({behavior:'smooth'});
- setTimeout(()=>savePDF(false), 1800);
+ setTimeout(()=>savePDF(false), 2000);
 }
 
 function clearAll(){
@@ -135,81 +143,82 @@ function clearAll(){
  document.getElementById('results').style.display='none';
 }
 
+async function loadFontForJsPDF(doc){
+ const fontUrl='https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-Regular.ttf';
+ const resp=await fetch(fontUrl);
+ if(!resp.ok) throw new Error('font fetch failed');
+ const buf=await resp.arrayBuffer();
+ const b64=btoa(String.fromCharCode(...new Uint8Array(buf)));
+ doc.addFileToVFS('Vazirmatn-Regular.ttf', b64);
+ doc.addFont('Vazirmatn-Regular.ttf', 'Vazirmatn', 'normal');
+}
+
 async function savePDF(askLocation){
- if(typeof html2pdf==='undefined'){
-  alert('کتابخانه PDF لود نشد. اتصال اینترنت/VPN را بررسی کنید.');
-  return;
- }
+ if(typeof window.jspdf==='undefined'){alert('jsPDF لود نشد.');return;}
+ const { jsPDF }=window.jspdf;
  const plant=document.getElementById('plantName').value.trim()||'نامشخص';
  const unit=document.getElementById('unitNo').value.trim()||'نامشخص';
  const now=new Date();
  const dateStr=now.toLocaleDateString('fa-IR');
  const timeStr=now.toLocaleTimeString('fa-IR');
- const content=document.getElementById('results');
- if(content.style.display==='none'){
-  alert('ابتدا محاسبه را انجام دهید.');
-  return;
- }
+ if(document.getElementById('results').style.display==='none'){alert('ابتدا محاسبه را انجام دهید.');return;}
 
- // اطمینان از رندر کامل
- content.style.display='block';
- content.scrollIntoView({behavior:'smooth'});
+ const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+ try{await loadFontForJsPDF(doc);}catch(e){alert('فونت فارسی لود نشد. اتصال اینترنت/VPN را بررسی کنید.');return;}
+ doc.setFont('Vazirmatn','normal');
+ doc.setRTL(true);
+
+ let y=15;
+ doc.setFontSize(14);
+ doc.text('گزارش هم‌محوری شفت V94.2', 200, y, {align:'right'});
+ y+=8;
+ doc.setFontSize(10);
+ doc.text(`طراح: امین شیروانی`, 200, y, {align:'right'}); y+=6;
+ doc.text(`نیروگاه: ${plant} | واحد: ${unit}`, 200, y, {align:'right'}); y+=6;
+ doc.text(`تاریخ: ${dateStr} | ساعت: ${timeStr}`, 200, y, {align:'right'}); y+=10;
+
+ doc.setFontSize(11);
+ doc.text('میانگین چهار جهت:', 200, y, {align:'right'}); y+=7;
+ doc.setFontSize(9);
+ doc.text(`ژنراتور: Go=${fmt(gm.Go)}  Gu=${fmt(gm.Gu)}  Gl=${fmt(gm.Gl)}  Gr=${fmt(gm.Gr)}`, 200, y, {align:'right'}); y+=5;
+ doc.text(`توربین: To=${fmt(tm.To)}  Tu=${fmt(tm.Tu)}  Tl=${fmt(tm.Tl)}  Tr=${fmt(tm.Tr)}`, 200, y, {align:'right'}); y+=10;
+
+ doc.setFontSize(11);
+ doc.text('کنترل محدوده مجاز S1 تا S4:', 200, y, {align:'right'}); y+=7;
+ doc.setFontSize(9);
+ const TOL=0.05;
+ const specs=[
+  ['S1',S1,0.043],['S2',S2,0],['S3',S3,0.083],['S4',S4,0]
+ ];
+ specs.forEach(([k,v,nom])=>{
+  const lo=nom-TOL, hi=nom+TOL;
+  const dev=v>=0?hi-v:lo-v;
+  const ok=v>=lo-1e-9&&v<=hi+1e-9;
+  doc.text(`${k}: مقدار=${fmt(v)}  اسمی=${fmt(nom)}  حد پایین=${fmt(lo)}  حد بالا=${fmt(hi)}  انحراف=${fmt(dev)}  نتیجه=${ok?'مجاز':'خارج از محدوده'}`, 200, y, {align:'right'});
+  y+=5;
+ });
+ y+=5;
+ doc.setFontSize(11);
+ doc.text('جابه‌جایی ژنراتور:', 200, y, {align:'right'}); y+=7;
+ doc.setFontSize(9);
+ doc.text(`عمودی ES: ${fmt(vES)} mm (${vES>=0?'بالا بردن':'پایین آوردن'})`, 200, y, {align:'right'}); y+=5;
+ doc.text(`عمودی TS: ${fmt(vTS)} mm (${vTS>=0?'بالا بردن':'پایین آوردن'})`, 200, y, {align:'right'}); y+=5;
+ doc.text(`افقی ES: ${fmt(hES)} mm (${hES>=0?'به چپ':'به راست'})`, 200, y, {align:'right'}); y+=5;
+ doc.text(`افقی TS: ${fmt(hTS)} mm (${hTS>=0?'به چپ':'به راست'})`, 200, y, {align:'right'}); y+=8;
+
+ doc.setFontSize(8);
+ doc.text(`مقادیر میانی: E10=${fmt(E10)}  E11=${fmt(E11)}  E16=${fmt(E16)}  E17=${fmt(E17)} mm`, 200, y, {align:'right'});
 
  const filename=`V94.2_${plant}_${unit}_${dateStr}.pdf`;
- const header=document.createElement('div');
- header.innerHTML=`<div style="padding:10px 14px;border:1px solid #dce4ea;border-radius:10px;margin-bottom:8px;background:#f5f8fa">
-   <h3 style="text-align:right;margin:0 0 6px">گزارش هم‌محوری شفت V94.2</h3>
-   <p style="font-size:13px;margin:2px 0">نیروگاه: ${plant} | واحد: ${unit}</p>
-   <p style="font-size:13px;margin:2px 0">تاریخ: ${dateStr} | ساعت: ${timeStr}</p>
- </div>`;
- content.prepend(header);
-
- // صبر کوتاه برای رندر
- await new Promise(r=>setTimeout(r, 300));
-
- const clone=content.cloneNode(true);
- clone.style.width='800px';
- clone.style.position='fixed';
- clone.style.left='-9999px';
- clone.style.display='block';
- document.body.appendChild(clone);
-
- const opt={
-  margin: 8,
-  filename: filename,
-  image: { type:'jpeg', quality:0.98 },
-  html2canvas: {
-    scale:1.5,
-    useCORS:true,
-    allowTaint:true,
-    scrollX:0,
-    scrollY:0,
-    windowWidth:clone.scrollWidth,
-    windowHeight:clone.scrollHeight
-  },
-  jsPDF: { unit:'mm', format:'a4', orientation:'portrait' }
- };
-
- try{
-  if(askLocation && window.showSaveFilePicker){
-   const handle=await window.showSaveFilePicker({
-    suggestedName: filename,
-    types:[{ description:'PDF file', accept:{'application/pdf':['.pdf']} }]
-   });
-   const pdfBlob=await html2pdf().set(opt).from(clone).outputPdf('blob');
-   const writable=await handle.createWritable();
-   await writable.write(pdfBlob);
-   await writable.close();
-  }else{
-   await html2pdf().set(opt).from(clone).save();
-  }
- }catch(err){
-  if(err && err.name!=='AbortError'){
-   alert('خطا در ذخیره PDF: '+err.message);
-  }
- }finally{
-  document.body.removeChild(clone);
-  content.removeChild(header);
+ if(askLocation && window.showSaveFilePicker){
+  try{
+   const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});
+   const blob=doc.output('blob');
+   const w=await handle.createWritable();
+   await w.write(blob); await w.close();
+  }catch(err){if(err.name!=='AbortError')alert('خطا: '+err.message);}
+ }else{
+  doc.save(filename);
  }
 }
 </script></body></html>

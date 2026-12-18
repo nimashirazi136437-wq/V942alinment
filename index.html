@@ -3,10 +3,6 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123047">
-<meta name="description" content="محاسبه چهارزاویه‌ای هم‌محوری شفت توربین و ژنراتور V94.2؛ توربین ثابت و اصلاح جابه‌جایی ژنراتور.">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>هم‌محوری V94.2 – چهار زاویه</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182b3a;font-family:Tahoma,Arial,sans-serif;padding:14px;line-height:1.8}
@@ -44,7 +40,7 @@ button.secondary{background:#e8eef3;color:#263d4d}.actions{display:flex;flex-wra
 <div class="actions"><button onclick="calculate()">محاسبه نتایج</button><button class="secondary" onclick="clearAll()">پاک کردن همه</button></div>
 <div id="results" style="display:none">
 <section class="card"><h2>۳) میانگین چهار جهت</h2><div id="averages"></div></section>
-<section class="card"><h2>۴) کنترل محدوده مجاز S1 تا S4</h2><div id="ranges"></div><div class="note">انحراف = مقدار محاسبه‌شده منهای مقدار اسمی. وضعیت با حد پایین و بالای درج‌شده در فایل alignment_check.new.xlsx تعیین می‌شود.</div></section>
+<section class="card"><h2>۴) کنترل محدوده مجاز S1 تا S4</h2><div id="ranges"></div><div class="note">انحراف: اگر مقدار مثبت باشد، از حد بالا کم می‌شود؛ اگر منفی باشد، از حد پایین کم می‌شود. وضعیت با بازه اسمی ± ۰٫۰۵ تعیین می‌شود.</div></section>
 <section class="card"><h2>۵) جابه‌جایی ژنراتور با ثابت نگه‌داشتن توربین</h2><div id="moves"></div><div class="note">فرمول جابه‌جایی عمودی از الگوی محاسباتی شیت آلمانی و ابعاد هندسی شیت فارسی فایل مبنا استفاده می‌کند. در افقی، ترتیب ES/TS مطابق فرم فارسی فعلی حفظ شده است؛ جهت‌ها و علامت اجرایی باید پیش از اعمال میدانی با مسئول هم‌محوری/OEM تأیید شوند.</div></section>
 </div>
 <section class="card"><h2>ابعاد ثابت مورد استفاده (mm)</h2><div class="small">C=4705 ، D=740 ، E=680 ، F=8000 ، G=750</div><div class="small">تلورانس ۰٫۰۲ به‌عنوان تلورانس هم‌محوری استفاده نشده است.</div></section>
@@ -66,18 +62,38 @@ function calculate(){
  }
  const avg=o=>Object.fromEntries(Object.entries(o).map(([k,a])=>[k,a.reduce((s,x)=>s+x,0)/a.length]));
  const gm=avg(g),tm=avg(t);
- // Based on Sheet2 parameter definitions and nominal/tolerance cells.
  const S1=gm.Gu-gm.Go, S2=gm.Gl-gm.Gr, S3=tm.To-tm.Tu, S4=tm.Tl-tm.Tr;
- const specs=[['S1','ژنراتور: Gum − Gom',S1,.043,-.007,.093],['S2','ژنراتور: Glm − Grm',S2,0,-.05,.05],['S3','توربین: Tom − Tum',S3,.083,.033,.133],['S4','توربین: Tlm − Trm',S4,0,-.05,.05]];
+ const TOL=0.05;
+ const specs=[
+  ['S1','ژنراتور: Gum − Gom',S1,0.043],
+  ['S2','ژنراتور: Glm − Grm',S2,0],
+  ['S3','توربین: Tom − Tum',S3,0.083],
+  ['S4','توربین: Tlm − Trm',S4,0]
+ ];
  document.getElementById('averages').innerHTML=table(['مجموعه','بالا','پایین','چپ','راست'],[['ژنراتور',...['Go','Gu','Gl','Gr'].map(k=>fmt(gm[k]))],['توربین',...['To','Tu','Tl','Tr'].map(k=>fmt(tm[k]))]]);
- document.getElementById('ranges').innerHTML=table(['پارامتر','مقدار','اسمی','انحراف از اسمی','حد پایین','حد بالا','نتیجه'],specs.map(([k,label,v,nom,lo,hi])=>[`${k} – ${label}`,fmt(v),fmt(nom),fmt(v-nom),fmt(lo),fmt(hi),v>=lo-1e-9&&v<=hi+1e-9?'<span class="status ok">مجاز</span>':'<span class="status bad">خارج از محدوده</span>']));
- // Alignment inputs matching Sheet4: E10 = Gom-Gum + nominal bottom gap; E17=Tom-Tum + nominal top gap
+ document.getElementById('ranges').innerHTML=table(
+  ['پارامتر','مقدار','اسمی','حد پایین','حد بالا','انحراف','نتیجه'],
+  specs.map(([k,label,v,nom])=>{
+   const lo=nom-TOL;
+   const hi=nom+TOL;
+   const deviation=v>=0?hi-v:lo-v;
+   const ok=v>=lo-1e-9&&v<=hi+1e-9;
+   return [
+    `${k} – ${label}`,
+    fmt(v),
+    fmt(nom),
+    fmt(lo),
+    fmt(hi),
+    fmt(deviation),
+    ok?'<span class="status ok">مجاز</span>':'<span class="status bad">خارج از محدوده</span>'
+   ];
+  })
+ );
  const E10=gm.Go-gm.Gu+.043, E11=gm.Gl-gm.Gr, E16=tm.Tl-tm.Tr, E17=tm.To-tm.Tu+.083;
  const C=4705,D=740,E=680,F=8000,G=750;
  const slopeV=E17/E+E10/D;
  const vES=E17*C/E+slopeV*(F+G), vTS=E17*C/E+slopeV*G;
  const slopeH=E16/E+E11/D;
- // Persian Sheet4 horizontal mapping: ES at G, TS at F+G.
  const hES=E16*C/E+slopeH*G, hTS=E16*C/E+slopeH*(F+G);
  const move=(v,vertical)=>`${fmt(Math.abs(v))} mm ${vertical?(v>=0?'بالا بردن':'پایین آوردن'):(v>=0?'به چپ':'به راست')}`;
  document.getElementById('moves').innerHTML=`
@@ -91,6 +107,4 @@ function calculate(){
  document.getElementById('results').scrollIntoView({behavior:'smooth'});
 }
 function clearAll(){document.querySelectorAll('input').forEach(x=>x.value='');document.querySelectorAll('[id^="t_Tu_"]').forEach(x=>x.textContent='—');document.getElementById('results').style.display='none'}
-
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker:', err))); }
 </script></body></html>

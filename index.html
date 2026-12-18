@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123047">
+<meta name="description" content="محاسبه چهارزاویه‌ای هم‌محوری شفت توربین و ژنراتور V94.2؛ توربین ثابت و اصلاح جابه‌جایی ژنراتور.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>هم‌محوری V94.2 – چهار زاویه</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182b3a;font-family:Tahoma,Arial,sans-serif;padding:14px;line-height:1.8}
+main{max-width:1000px;margin:auto}.hero{background:#123047;color:white;padding:18px;border-radius:16px;margin-bottom:14px}.hero h1{font-size:21px;margin:0 0 6px}.hero p{margin:0;color:#d9e7ef;font-size:13px}
+.card{background:#fff;border:1px solid #dce5eb;border-radius:14px;padding:14px;margin:12px 0;overflow-x:auto}.card h2{font-size:16px;margin:0 0 10px}
+.note{font-size:12px;color:#586b79;background:#f5f8fa;border-radius:9px;padding:9px;margin:8px 0}
+table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}th,td{border:1px solid #dce4ea;padding:7px;text-align:center}th{background:#edf3f6}
+input{width:82px;max-width:100%;padding:9px 5px;border:1px solid #bfccd5;border-radius:8px;text-align:center;direction:ltr;font-size:15px}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:bold;background:#12617b;color:#fff;cursor:pointer;margin:4px}
+button.secondary{background:#e8eef3;color:#263d4d}.actions{display:flex;flex-wrap:wrap;gap:8px}
+.status{padding:10px;border-radius:9px;font-weight:bold;margin:8px 0}.ok{background:#e7f5eb;color:#17633b}.bad{background:#fcebea;color:#963c35}.pending{background:#fff3dc;color:#82520c}
+.small{font-size:12px;color:#627584}.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+.metricgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}.metric{border:1px solid #dce4ea;border-radius:10px;padding:10px}.metric b{display:block;font-size:18px;direction:ltr;text-align:center}.metric span{font-size:12px;color:#607382}
+@media(max-width:600px){
+ body{padding:8px}.card{padding:10px}.hero h1{font-size:18px}
+ .entry-table{min-width:0;width:100%;display:block;border-collapse:separate;border-spacing:0}
+ .entry-table thead{display:none}
+ .entry-table tbody{display:block;width:100%}.entry-table tr{margin:0 0 10px}
+ .entry-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid #dce4ea;border-radius:10px;overflow:hidden;background:#fff}
+ .entry-table th{grid-column:1/-1;background:#dfeaf0;font-size:15px;padding:8px}
+ .entry-table td{min-width:0;padding:8px 6px;display:flex;align-items:center;justify-content:center}
+ .entry-table td:before{content:attr(data-label);font-size:11px;color:#526879;margin-left:5px;white-space:nowrap}
+ .entry-table input{width:100%;min-width:0;font-size:15px;padding:9px 3px}
+ .entry-table td input{max-width:112px}
+}
+</style></head>
+<body><main>
+<header class="hero"><h1>محاسبه هم‌محوری شفت V94.2</h1><p>روش چهارزاویه‌ای ۰°، ۹۰°، ۱۸۰° و ۲۷۰° | توربین ثابت، اصلاح فقط برای ژنراتور | تمام مقادیر بر حسب میلی‌متر</p></header>
+<section class="card"><h2>۱) قرائت‌های کوپلینگ ژنراتور</h2>
+<table class="entry-table"><thead><tr><th>زاویه</th><th>بالا (Go)</th><th>پایین (Gu)</th><th>چپ (Gl)</th><th>راست (Gr)</th></tr></thead><tbody id="grows"><tr><th scope="row">0°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_0" aria-label="بالا Go زاویه 0"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_0" aria-label="پایین Gu زاویه 0"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_0" aria-label="چپ Gl زاویه 0"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_0" aria-label="راست Gr زاویه 0"></td></tr><tr><th scope="row">90°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_1" aria-label="بالا Go زاویه 90"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_1" aria-label="پایین Gu زاویه 90"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_1" aria-label="چپ Gl زاویه 90"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_1" aria-label="راست Gr زاویه 90"></td></tr><tr><th scope="row">180°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_2" aria-label="بالا Go زاویه 180"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_2" aria-label="پایین Gu زاویه 180"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_2" aria-label="چپ Gl زاویه 180"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_2" aria-label="راست Gr زاویه 180"></td></tr><tr><th scope="row">270°</th><td data-label="بالا (Go)"><input type="number" step="0.001" inputmode="decimal" id="g_Go_3" aria-label="بالا Go زاویه 270"></td><td data-label="پایین (Gu)"><input type="number" step="0.001" inputmode="decimal" id="g_Gu_3" aria-label="پایین Gu زاویه 270"></td><td data-label="چپ (Gl)"><input type="number" step="0.001" inputmode="decimal" id="g_Gl_3" aria-label="چپ Gl زاویه 270"></td><td data-label="راست (Gr)"><input type="number" step="0.001" inputmode="decimal" id="g_Gr_3" aria-label="راست Gr زاویه 270"></td></tr></tbody></table>
+<div class="note">برای هر زاویه چهار مقدار ژنراتور را وارد کن. ورودی‌ها میانگین نیستند؛ برنامه میانگین چهار زاویه را خودش محاسبه می‌کند.</div></section>
+<section class="card"><h2>۲) قرائت‌های کوپلینگ توربین</h2>
+<table class="entry-table"><thead><tr><th>زاویه</th><th>بالا (To)</th><th>پایین (Tu) محاسباتی</th><th>چپ (Tl)</th><th>راست (Tr)</th></tr></thead><tbody id="trows"><tr><th scope="row">0°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_0" aria-label="بالا To زاویه 0"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_0" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_0" aria-label="چپ Tl زاویه 0"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_0" aria-label="راست Tr زاویه 0"></td></tr><tr><th scope="row">90°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_1" aria-label="بالا To زاویه 90"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_1" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_1" aria-label="چپ Tl زاویه 90"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_1" aria-label="راست Tr زاویه 90"></td></tr><tr><th scope="row">180°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_2" aria-label="بالا To زاویه 180"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_2" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_2" aria-label="چپ Tl زاویه 180"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_2" aria-label="راست Tr زاویه 180"></td></tr><tr><th scope="row">270°</th><td data-label="بالا (To)"><input type="number" step="0.001" inputmode="decimal" id="t_To_3" aria-label="بالا To زاویه 270"></td><td data-label="پایین محاسباتی (Tu)" id="t_Tu_3" class="ltr">—</td><td data-label="چپ (Tl)"><input type="number" step="0.001" inputmode="decimal" id="t_Tl_3" aria-label="چپ Tl زاویه 270"></td><td data-label="راست (Tr)"><input type="number" step="0.001" inputmode="decimal" id="t_Tr_3" aria-label="راست Tr زاویه 270"></td></tr></tbody></table>
+<div class="note">پایین توربین قابل اندازه‌گیری نیست. طبق توضیح شما، در هر زاویه به‌صورت خودکار محاسبه می‌شود: <span class="ltr">Tu = Tl + Tr − To</span>.</div></section>
+<div class="actions"><button onclick="calculate()">محاسبه نتایج</button><button class="secondary" onclick="clearAll()">پاک کردن همه</button></div>
+<div id="results" style="display:none">
+<section class="card"><h2>۳) میانگین چهار جهت</h2><div id="averages"></div></section>
+<section class="card"><h2>۴) کنترل محدوده مجاز S1 تا S4</h2><div id="ranges"></div><div class="note">انحراف = مقدار محاسبه‌شده منهای مقدار اسمی. وضعیت با حد پایین و بالای درج‌شده در فایل alignment_check.new.xlsx تعیین می‌شود.</div></section>
+<section class="card"><h2>۵) جابه‌جایی ژنراتور با ثابت نگه‌داشتن توربین</h2><div id="moves"></div><div class="note">فرمول جابه‌جایی عمودی از الگوی محاسباتی شیت آلمانی و ابعاد هندسی شیت فارسی فایل مبنا استفاده می‌کند. در افقی، ترتیب ES/TS مطابق فرم فارسی فعلی حفظ شده است؛ جهت‌ها و علامت اجرایی باید پیش از اعمال میدانی با مسئول هم‌محوری/OEM تأیید شوند.</div></section>
+</div>
+<section class="card"><h2>ابعاد ثابت مورد استفاده (mm)</h2><div class="small">C=4705 ، D=740 ، E=680 ، F=8000 ، G=750</div><div class="small">تلورانس ۰٫۰۲ به‌عنوان تلورانس هم‌محوری استفاده نشده است.</div></section>
+<footer class="small">این ابزار محاسباتی است. تأیید نهایی مقدار و جهت جابه‌جایی برای اجرا باید با دستورالعمل معتبر پروژه و مسئول هم‌محوری انجام شود.</footer>
+</main>
+<script>
+const angles=[0,90,180,270];
+const val=id=>{const x=document.getElementById(id).value.trim();return x===''?null:Number(x)};
+const fmt=x=>Number(x).toFixed(3);
+function table(headers, rows){return `<table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function calculate(){
+ let g={Go:[],Gu:[],Gl:[],Gr:[]},t={To:[],Tu:[],Tl:[],Tr:[]};
+ for(let i=0;i<4;i++){
+  for(const k of Object.keys(g)){let x=val(`g_${k}_${i}`);if(x===null||!Number.isFinite(x)){alert(`لطفاً همه قرائت‌های ژنراتور را کامل کن. زاویه ${angles[i]} درجه، ${k}`);return}g[k].push(x)}
+  let To=val(`t_To_${i}`),Tl=val(`t_Tl_${i}`),Tr=val(`t_Tr_${i}`);
+  if([To,Tl,Tr].some(x=>x===null||!Number.isFinite(x))){alert(`لطفاً بالا، چپ و راست توربین را در زاویه ${angles[i]} درجه وارد کن.`);return}
+  t.To.push(To);t.Tl.push(Tl);t.Tr.push(Tr);t.Tu.push(Tl+Tr-To);
+  document.getElementById(`t_Tu_${i}`).textContent=fmt(Tl+Tr-To);
+ }
+ const avg=o=>Object.fromEntries(Object.entries(o).map(([k,a])=>[k,a.reduce((s,x)=>s+x,0)/a.length]));
+ const gm=avg(g),tm=avg(t);
+ // Based on Sheet2 parameter definitions and nominal/tolerance cells.
+ const S1=gm.Gu-gm.Go, S2=gm.Gl-gm.Gr, S3=tm.To-tm.Tu, S4=tm.Tl-tm.Tr;
+ const specs=[['S1','ژنراتور: Gum − Gom',S1,.043,-.007,.093],['S2','ژنراتور: Glm − Grm',S2,0,-.05,.05],['S3','توربین: Tom − Tum',S3,.083,.033,.133],['S4','توربین: Tlm − Trm',S4,0,-.05,.05]];
+ document.getElementById('averages').innerHTML=table(['مجموعه','بالا','پایین','چپ','راست'],[['ژنراتور',...['Go','Gu','Gl','Gr'].map(k=>fmt(gm[k]))],['توربین',...['To','Tu','Tl','Tr'].map(k=>fmt(tm[k]))]]);
+ document.getElementById('ranges').innerHTML=table(['پارامتر','مقدار','اسمی','انحراف از اسمی','حد پایین','حد بالا','نتیجه'],specs.map(([k,label,v,nom,lo,hi])=>[`${k} – ${label}`,fmt(v),fmt(nom),fmt(v-nom),fmt(lo),fmt(hi),v>=lo-1e-9&&v<=hi+1e-9?'<span class="status ok">مجاز</span>':'<span class="status bad">خارج از محدوده</span>']));
+ // Alignment inputs matching Sheet4: E10 = Gom-Gum + nominal bottom gap; E17=Tom-Tum + nominal top gap
+ const E10=gm.Go-gm.Gu+.043, E11=gm.Gl-gm.Gr, E16=tm.Tl-tm.Tr, E17=tm.To-tm.Tu+.083;
+ const C=4705,D=740,E=680,F=8000,G=750;
+ const slopeV=E17/E+E10/D;
+ const vES=E17*C/E+slopeV*(F+G), vTS=E17*C/E+slopeV*G;
+ const slopeH=E16/E+E11/D;
+ // Persian Sheet4 horizontal mapping: ES at G, TS at F+G.
+ const hES=E16*C/E+slopeH*G, hTS=E16*C/E+slopeH*(F+G);
+ const move=(v,vertical)=>`${fmt(Math.abs(v))} mm ${vertical?(v>=0?'بالا بردن':'پایین آوردن'):(v>=0?'به چپ':'به راست')}`;
+ document.getElementById('moves').innerHTML=`
+ <div class="metricgrid">
+ <div class="metric"><span>عمودی – سمت ES</span><b>${fmt(vES)} mm</b><span>${vES>=0?'بالا بردن':'پایین آوردن'}</span></div>
+ <div class="metric"><span>عمودی – سمت TS</span><b>${fmt(vTS)} mm</b><span>${vTS>=0?'بالا بردن':'پایین آوردن'}</span></div>
+ <div class="metric"><span>افقی – سمت ES</span><b>${fmt(hES)} mm</b><span>${hES>=0?'به چپ':'به راست'}</span></div>
+ <div class="metric"><span>افقی – سمت TS</span><b>${fmt(hTS)} mm</b><span>${hTS>=0?'به چپ':'به راست'}</span></div></div>
+ <div class="note">مقادیر میانی: E10=${fmt(E10)} ، E11=${fmt(E11)} ، E16=${fmt(E16)} ، E17=${fmt(E17)} mm.</div>`;
+ document.getElementById('results').style.display='block';
+ document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+function clearAll(){document.querySelectorAll('input').forEach(x=>x.value='');document.querySelectorAll('[id^="t_Tu_"]').forEach(x=>x.textContent='—');document.getElementById('results').style.display='none'}
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker:', err))); }
+</script></body></html>

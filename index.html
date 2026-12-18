@@ -126,7 +126,7 @@ function calculate(){
  <div class="note">مقادیر میانی: E10=${fmt(E10)} ، E11=${fmt(E11)} ، E16=${fmt(E16)} ، E17=${fmt(E17)} mm.</div>`;
  document.getElementById('results').style.display='block';
  document.getElementById('results').scrollIntoView({behavior:'smooth'});
- setTimeout(()=>savePDF(false), 1200);
+ setTimeout(()=>savePDF(false), 1800);
 }
 
 function clearAll(){
@@ -151,6 +151,10 @@ async function savePDF(askLocation){
   return;
  }
 
+ // اطمینان از رندر کامل
+ content.style.display='block';
+ content.scrollIntoView({behavior:'smooth'});
+
  const filename=`V94.2_${plant}_${unit}_${dateStr}.pdf`;
  const header=document.createElement('div');
  header.innerHTML=`<div style="padding:10px 14px;border:1px solid #dce4ea;border-radius:10px;margin-bottom:8px;background:#f5f8fa">
@@ -160,11 +164,29 @@ async function savePDF(askLocation){
  </div>`;
  content.prepend(header);
 
+ // صبر کوتاه برای رندر
+ await new Promise(r=>setTimeout(r, 300));
+
+ const clone=content.cloneNode(true);
+ clone.style.width='800px';
+ clone.style.position='fixed';
+ clone.style.left='-9999px';
+ clone.style.display='block';
+ document.body.appendChild(clone);
+
  const opt={
   margin: 8,
   filename: filename,
   image: { type:'jpeg', quality:0.98 },
-  html2canvas: { scale:2 },
+  html2canvas: {
+    scale:1.5,
+    useCORS:true,
+    allowTaint:true,
+    scrollX:0,
+    scrollY:0,
+    windowWidth:clone.scrollWidth,
+    windowHeight:clone.scrollHeight
+  },
   jsPDF: { unit:'mm', format:'a4', orientation:'portrait' }
  };
 
@@ -174,18 +196,19 @@ async function savePDF(askLocation){
     suggestedName: filename,
     types:[{ description:'PDF file', accept:{'application/pdf':['.pdf']} }]
    });
-   const pdfBlob=await html2pdf().set(opt).from(content).outputPdf('blob');
+   const pdfBlob=await html2pdf().set(opt).from(clone).outputPdf('blob');
    const writable=await handle.createWritable();
    await writable.write(pdfBlob);
    await writable.close();
   }else{
-   await html2pdf().set(opt).from(content).save();
+   await html2pdf().set(opt).from(clone).save();
   }
  }catch(err){
   if(err && err.name!=='AbortError'){
    alert('خطا در ذخیره PDF: '+err.message);
   }
  }finally{
+  document.body.removeChild(clone);
   content.removeChild(header);
  }
 }

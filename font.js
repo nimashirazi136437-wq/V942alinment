@@ -1,1 +1,1 @@
-window.VAZIR_FONT_B64 = "متن_Base64_اینجا";
+window.VAZIR_FONT_B64 = "AAEAAAAP...ادامه_متن...";
